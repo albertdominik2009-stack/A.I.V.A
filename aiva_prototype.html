@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080d16">
+<title>A.I.V.A. — Personal Intelligence</title>
+<style>
+:root{color-scheme:dark;--bg:#080d16;--panel:#101a29;--panel2:#0c1421;--line:#20354b;--cyan:#62d8ff;--muted:#91a5ba;--white:#edf7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#16324a 0%,var(--bg) 55%);color:var(--white);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+.app{max-width:760px;margin:auto;padding:env(safe-area-inset-top) 16px calc(22px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;padding:20px 2px 18px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border:1px solid #347ba0;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#153a54,#0b1725);box-shadow:0 0 24px #35bfff20;color:var(--cyan);font-size:21px}
+h1{font-size:18px;letter-spacing:3px;margin:0}.sub{font-size:9px;letter-spacing:1.8px;color:var(--muted);margin-top:4px}.status{font-size:11px;color:#8ce5c0;display:flex;align-items:center;gap:7px}.dot{width:7px;height:7px;border-radius:50%;background:#65dba9;box-shadow:0 0 10px #65dba9}
+.hero{text-align:center;padding:35px 0 22px}.eyebrow{font-size:10px;letter-spacing:2.5px;color:var(--cyan)}h2{font-size:25px;margin:12px 0 7px;font-weight:550}.hint{color:var(--muted);font-size:13px}
+.orb{width:116px;height:116px;border-radius:50%;margin:24px auto 13px;border:1px solid #3c9bc4;display:grid;place-items:center;background:radial-gradient(circle,#1c5272 0%,#102b42 43%,#0b1725 72%);box-shadow:0 0 25px #36bfff30,inset 0 0 22px #36bfff25;position:relative}
+.orb:before,.orb:after{content:"";position:absolute;inset:-9px;border:1px solid #327ca0;border-radius:50%;opacity:.55}.orb:after{inset:-17px;border-color:#1d4b68;opacity:.5}.orb span{font-size:38px;color:var(--cyan);text-shadow:0 0 18px #62d8ff}
+.state{font-size:10px;letter-spacing:2px;color:var(--cyan)}
+.panel{background:linear-gradient(150deg,#111e2e,#0c1420);border:1px solid var(--line);border-radius:17px;padding:15px;margin-top:17px}
+.panel-title{font-size:10px;letter-spacing:1.8px;color:var(--muted);margin-bottom:12px}
+.chat{height:210px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:2px}
+.msg{max-width:88%;padding:11px 13px;border-radius:13px;font-size:13px;line-height:1.45}.bot{align-self:flex-start;background:#17283a;border:1px solid #24445e}.user{align-self:flex-end;background:#12334a;border:1px solid #28658a}
+.composer{display:flex;gap:8px;margin-top:12px}.composer input{min-width:0;flex:1;background:#09121e;border:1px solid #29445d;border-radius:12px;padding:13px;color:var(--white);font-size:14px;outline:none}.composer input:focus{border-color:var(--cyan)}
+button{border:1px solid #347fa5;background:#12334a;color:var(--cyan);border-radius:12px;padding:0 15px;font-weight:600}button:active{transform:scale(.97)}
+.modules{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.module{background:#0b1522;border:1px solid var(--line);border-radius:13px;padding:13px;text-align:left;min-height:78px}.module b{display:block;font-size:11px;letter-spacing:1.2px;margin:6px 0}.module small{color:var(--muted);font-size:11px}.ico{color:var(--cyan);font-size:17px}
+footer{text-align:center;color:#657b90;font-size:10px;padding:20px 0 5px;letter-spacing:1px}
+@media(min-width:600px){.modules{grid-template-columns:repeat(3,1fr)}.hero{padding-top:45px}}
+</style>
+</head>
+<body><main class="app">
+<header><div class="brand"><div class="logo">✧</div><div><h1>A.I.V.A.</h1><div class="sub">PERSONAL INTELLIGENCE SYSTEM</div></div></div><div class="status"><i class="dot"></i> ONLINE</div></header>
+<section class="hero"><div class="eyebrow">CENTRAL INTERFACE</div><h2>Jó estét!</h2><div class="hint">A rendszer készen áll. Miben segíthetek?</div><div class="orb" aria-hidden="true"><span>✧</span></div><div class="state" id="state">STANDBY MODE</div></section>
+<section class="panel"><div class="panel-title">A.I.V.A. COMMUNICATION</div><div class="chat" id="chat" aria-live="polite"><div class="msg bot">Üdvözöllek. Az A.I.V.A. kezelőfelület első prototípusa aktív. Jelenleg bemutató módban működöm.</div></div><form class="composer" id="form"><input id="prompt" autocomplete="off" placeholder="Írd be az utasításodat…" aria-label="Üzenet"><button type="submit">Küldés</button></form></section>
+<section class="panel"><div class="panel-title">RENDSZERMODULOK</div><div class="modules">
+<div class="module"><span class="ico">◉</span><b>VOICE</b><small>Hangvezérlés — előkészítés alatt</small></div>
+<div class="module"><span class="ico">◇</span><b>MEMORY</b><small>Személyes memória — előkészítés alatt</small></div>
+<div class="module"><span class="ico">⌕</span><b>RESEARCH</b><small>Kutatás — előkészítés alatt</small></div>
+<div class="module"><span class="ico">▣</span><b>SYSTEM</b><small>Eszközkapcsolatok — előkészítés alatt</small></div>
+<div class="module"><span class="ico">▦</span><b>SCHEDULE</b><small>Naptár — előkészítés alatt</small></div>
+<div class="module"><span class="ico">▤</span><b>FILES</b><small>Fájlkezelés — előkészítés alatt</small></div>
+</div></section><footer>A.I.V.A. • BUILD 0.1 • LOCAL DEMO</footer>
+</main>
+<script>
+const form=document.getElementById('form'),input=document.getElementById('prompt'),chat=document.getElementById('chat'),state=document.getElementById('state');
+form.addEventListener('submit',e=>{e.preventDefault();const value=input.value.trim();if(!value)return;add(value,'user');input.value='';state.textContent='PROCESSING';setTimeout(()=>{add('Az üzeneted megérkezett. Ez a 0.1-es prototípus még bemutató módban működik; a következő fejlesztési lépésben kapcsoljuk hozzá a valódi AI-motort.','bot');state.textContent='STANDBY MODE'},450)});
+function add(text,kind){const el=document.createElement('div');el.className='msg '+kind;el.textContent=text;chat.appendChild(el);chat.scrollTop=chat.scrollHeight}
+</script></body></html>
