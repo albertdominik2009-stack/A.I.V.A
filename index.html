@@ -14,7 +14,7 @@ background:linear-gradient(#38d9ff12 1px,transparent 1px) 0 0/32px 32px,
 linear-gradient(90deg,#38d9ff12 1px,transparent 1px) 0 0/32px 32px,#04101b}
 h1,#clock{font-family:Orbitron,sans-serif}
 h1{font-size:40px;letter-spacing:6px;color:#7ee7ff;text-shadow:0 0 18px #19c8ff}
-.core{position:relative;width:180px;height:180px}
+.core{position:relative;width:180px;height:180px;flex:none}
 .ring,.core button{position:absolute;border-radius:50%}
 .ring{inset:0;border:2px solid transparent;border-top-color:#38d9ff;
 border-bottom-color:#38d9ff;animation:spin 8s linear infinite}
@@ -34,16 +34,17 @@ border:1px solid #38d9ff;background:#06202f;color:#fff}
 <div id="clock"></div>
 <div class="core">
 <div class="ring"></div><div class="ring r2"></div>
-<button type="button" onclick="box.focus()">🎙️</button>
+<button type="button" id="mic" aria-label="Írás">🎙️</button>
 </div>
 <div id="log"></div>
 <form id="f"><input id="box" placeholder="Írj vagy diktálj…" enterkeyhint="send" autocomplete="off"></form>
 <script>
 var $=id=>document.getElementById(id),box=$('box'),logEl=$('log');
+$('mic').onclick=()=>box.focus();
 function time(){$('clock').textContent=new Date().toLocaleTimeString('hu-HU')}
 time();setInterval(time,1000);
-function load(k){return JSON.parse(localStorage.getItem(k)||'[]')}
-function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function load(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return []}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 
 function draw(){
 logEl.textContent='';
@@ -56,9 +57,8 @@ load('naplo').forEach(x=>{
 logEl.scrollTop=logEl.scrollHeight;
 }
 
-function answer(q){
-q=q.toLowerCase();
-var d=new Date(),n=load('jegyzetek');
+function answer(text){
+var q=text.toLowerCase(),d=new Date(),n=load('jegyzetek');
 var m=q.match(/(jegyezd (fel|föl|meg)|írd (fel|föl))[,:]?\s*(.+)/);
 if(m){n.push(m[4]);save('jegyzetek',n);return 'Feljegyeztem: '+m[4]}
 if(q.includes('töröld a jegyzeteket')){save('jegyzetek',[]);return 'Töröltem a jegyzeteket.'}
@@ -66,12 +66,12 @@ if(q.includes('jegyzet'))
  return n.length?'Jegyzeteid: '+n.join('; '):'Még nincs jegyzeted.';
 if(q.includes('nyisd')){
  var s={youtube:'https://youtube.com',google:'https://google.com',
- wikipédia:'https://hu.wikipedia.org',github:'https://github.com'};
+ wikipédi:'https://hu.wikipedia.org',github:'https://github.com'};
  for(var k in s) if(q.includes(k)){
-  setTimeout(()=>location.href=s[k],700);return 'Megnyitom: '+k}
+  var url=s[k];setTimeout(()=>location.href=url,700);return 'Megnyitom.'}
  return 'Ezt még nem tudom megnyitni.';
 }
-var c=q.match(/(\d+(?:[.,]\d+)?)\s*(-?(?:szor|szer|ször)|plusz|mínusz|osztva|[+\-*x×·\/:÷])\s*(\d+(?:[.,]\d+)?)/);
+var c=q.match(/(-?\d+(?:[.,]\d+)?)\s*(-?(?:szor|szer|ször)|plusz|mínusz|osztva|[+\-*x×·\/:÷])\s*(\d+(?:[.,]\d+)?)/);
 if(c){
  var a=+c[1].replace(',','.'),b=+c[3].replace(',','.'),o=c[2],r;
  if(/sz[oeö]r|[*x×·]/.test(o))r=a*b;
@@ -96,7 +96,8 @@ var q=box.value.trim();
 if(!q)return;
 box.value='';
 if(q.toLowerCase().includes('töröld a naplót')){save('naplo',[]);draw();return}
-var l=load('naplo');l.push({q:q,a:answer(q)});save('naplo',l.slice(-20));
+var a=answer(q),l=load('naplo');
+l.push({q:q,a:a});save('naplo',l.slice(-20));
 draw();
 };
 draw();
