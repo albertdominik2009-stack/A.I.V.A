@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A.I.V.A.</title>
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="A.I.V.A.">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0}
@@ -26,10 +28,19 @@ background:#0b3b55;box-shadow:0 0 30px #19c8ff99}
 form{width:100%;max-width:340px}
 input{width:100%;font-size:17px;padding:13px;border-radius:12px;
 border:1px solid #38d9ff;background:#06202f;color:#fff}
+#boot{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;
+justify-content:center;gap:24px;background:#04101b;animation:out .5s 2.2s forwards}
+#boot i{width:110px;height:110px;border-radius:50%;border:3px solid transparent;
+border-top-color:#38d9ff;border-bottom-color:#38d9ff;box-shadow:0 0 30px #19c8ff66;animation:spin 1s linear infinite}
+#boot b{font:800 34px Orbitron,sans-serif;letter-spacing:6px;color:#7ee7ff}
+#boot s{display:block;width:200px;height:3px;text-decoration:none;background:#38d9ff;transform-origin:left;animation:fill 2s ease-out}
+@keyframes fill{from{transform:scaleX(0)}}
+@keyframes out{to{opacity:0;visibility:hidden}}
 @keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
+<div id="boot" aria-hidden="true"><i></i><b>A.I.V.A.</b><s></s></div>
 <h1>A.I.V.A.</h1>
 <div id="clock"></div>
 <div class="core">
@@ -59,6 +70,9 @@ logEl.scrollTop=logEl.scrollHeight;
 
 function answer(text){
 var q=text.toLowerCase(),d=new Date(),n=load('jegyzetek');
+var k2=q.match(/^keress(?: rá)?(?: (?:a|az))?\s+(.+)/);
+if(k2){var u='https://www.google.com/search?q='+encodeURIComponent(k2[1]);
+ setTimeout(()=>location.href=u,700);return 'Rákeresek: '+k2[1]}
 var m=q.match(/(jegyezd (fel|föl|meg)|írd (fel|föl))[,:]?\s*(.+)/);
 if(m){n.push(m[4]);save('jegyzetek',n);return 'Feljegyeztem: '+m[4]}
 if(q.includes('töröld a jegyzeteket')){save('jegyzetek',[]);return 'Töröltem a jegyzeteket.'}
