@@ -69,6 +69,19 @@ var box=f.firstChild;
 function answer(q){
 q=q.toLowerCase();
 var d=new Date();
+ var n=JSON.parse(localStorage.getItem('jegyzetek')||'[]');
+var m=q.match(/(jegyezd (fel|föl|meg)|írd (fel|föl))[,:]?\s*(.+)/);
+if(m){
+ n.push(m[4]);
+ localStorage.setItem('jegyzetek',JSON.stringify(n));
+ return 'Feljegyeztem: '+m[4];
+}
+if(q.includes('töröld a jegyzeteket')){
+ localStorage.removeItem('jegyzetek');
+ return 'Töröltem a jegyzeteket.';
+}
+if(q.includes('jegyzet'))
+ return n.length?'Jegyzeteid: '+n.join('; '):'Még nincs jegyzeted.';
 if(q.includes('idő')||q.includes('óra'))
  return 'Most '+d.getHours()+' óra '+d.getMinutes()+' perc van.';
 if(q.includes('dátum')||q.includes('milyen nap'))
