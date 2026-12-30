@@ -66,12 +66,18 @@ time();setInterval(time,1000);
 function show(t){msg.textContent=t}
 
 function speak(t){
-speechSynthesis.cancel();
+var s=speechSynthesis,info=document.querySelector('small');
+if(s.speaking)s.cancel();
+s.resume();
 var u=new SpeechSynthesisUtterance(t);
 u.lang='hu-HU';
-speechSynthesis.speak(u);
+var v=s.getVoices().find(x=>x.lang.startsWith('hu'));
+if(v)u.voice=v;
+u.onstart=()=>info.textContent='Hang elindult: '+(v?v.name:'alap');
+u.onerror=e=>info.textContent='Hanghiba: '+e.error;
+info.textContent='Hang kérve';
+s.speak(u);
 }
-
 function say(t){
 show(t);
 setTimeout(()=>speak(t),600);
