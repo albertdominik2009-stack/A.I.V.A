@@ -65,12 +65,19 @@ time();setInterval(time,1000);
 
 function show(t){msg.textContent=t}
 
-function say(t){
-show(t);
+function speak(t){
+speechSynthesis.cancel();
 var u=new SpeechSynthesisUtterance(t);
 u.lang='hu-HU';
 speechSynthesis.speak(u);
 }
+
+function say(t){
+show(t);
+setTimeout(()=>speak(t),600);
+}
+
+msg.onclick=()=>speak(msg.textContent);
 
 function answer(q){
 q=q.toLowerCase();
