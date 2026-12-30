@@ -57,61 +57,85 @@ svg{width:46px;height:46px}
 </footer>
 <script>
 var $=id=>document.getElementById(id),
-clockEl=$('clock'),coreEl=$('core'),msg=$('status');
+clockEl=$('clock'),msg=$('status');
 function time(){clockEl.textContent=new Date().toLocaleTimeString('hu-HU')}
 time();setInterval(time,1000);
 
+var logEl=document.createElement('div');
+logEl.style.cssText='max-height:22vh;overflow:auto;width:300px;text-align:left;font-size:15px';
 var f=document.createElement('form');
-f.innerHTML='<input placeholder="Írj vagy diktálj…" enterkeyhint="send" style="font-size:17px;padding:12px;width:260px;border-radius:12px;border:1px solid #38d9ff;background:#06202f;color:#fff;margin-top:12px">';
-document.querySelector('footer').appendChild(f);
+f.innerHTML='<input placeholder="Írj vagy diktálj…" enterkeyhint="send" style="font-size:17px;padding:12px;width:300px;border-radius:12px;border:1px solid #38d9ff;background:#06202f;color:#fff;margin-top:12px">';
+document.querySelector('footer').append(logEl,f);
 var box=f.firstChild;
- 
+
+function load(k){return JSON.parse(localStorage.getItem(k)||'[]')}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
+
+function draw(){
+logEl.textContent='';
+load('naplo').forEach(x=>{
+ var a=document.createElement('p'),b=document.createElement('p');
+ a.textContent='Te: '+x.q;a.style.color='#6fa9c4';
+ b.textContent='A.I.V.A.: '+x.a;b.style.marginBottom='8px';
+ logEl.append(a,b);
+});
+logEl.scrollTop=logEl.scrollHeight;
+}
+
 function answer(q){
 q=q.toLowerCase();
-var d=new Date();
- var n=JSON.parse(localStorage.getItem('jegyzetek')||'[]');
+var d=new Date(),n=load('jegyzetek');
 var m=q.match(/(jegyezd (fel|föl|meg)|írd (fel|föl))[,:]?\s*(.+)/);
-if(m){
- n.push(m[4]);
- localStorage.setItem('jegyzetek',JSON.stringify(n));
- return 'Feljegyeztem: '+m[4];
-}
-if(q.includes('töröld a jegyzeteket')){
- localStorage.removeItem('jegyzetek');
- return 'Töröltem a jegyzeteket.';
-}
+if(m){n.push(m[4]);save('jegyzetek',n);return 'Feljegyeztem: '+m[4]}
+if(q.includes('töröld a jegyzeteket')){save('jegyzetek',[]);return 'Töröltem a jegyzeteket.'}
+if(q.includes('töröld a naplót')){save('naplo',[]);return 'Töröltem a naplót.'}
 if(q.includes('jegyzet'))
  return n.length?'Jegyzeteid: '+n.join('; '):'Még nincs jegyzeted.';
+
+if(q.includes('nyisd')){
+ var sites={youtube:'https://youtube.com',google:'https://google.com',
+ wikipédia:'https://hu.wikipedia.org',github:'https://github.com'};
+ for(var s in sites) if(q.includes(s)){
+  setTimeout(()=>location.href=sites[s],700);
+  return 'Megnyitom: '+s;
+ }
+ return 'Ezt még nem tudom megnyitni.';
+}
+
+var c=q.match(/(\d+(?:[.,]\d+)?)\s*(-?(?:szor|szer|ször)|\+|plusz|-|−|mínusz|\*|x|×|·|\/|:|÷|osztva)\s*(\d+(?:[.,]\d+)?)/);
+if(c){
+ var a=+c[1].replace(',','.'),b=+c[3].replace(',','.'),o=c[2],r;
+ if(/sz[oeö]r|\*|x|×|·/.test(o))r=a*b;
+ else if(/\+|plusz/.test(o))r=a+b;
+ else if(/-|−|mínusz/.test(o))r=a-b;
+ else if(b===0)return 'Nullával nem lehet osztani.';
+ else r=a/b;
+ return 'Az eredmény: '+String(Math.round(r*1e6)/1e6).replace('.',',');
+}
+
 if(q.includes('idő')||q.includes('óra'))
  return 'Most '+d.getHours()+' óra '+d.getMinutes()+' perc van.';
 if(q.includes('dátum')||q.includes('milyen nap'))
  return 'Ma '+d.toLocaleDateString('hu-HU',{month:'long',day:'numeric',weekday:'long'})+' van.';
-if(q.includes('szia')||q.includes('helló'))
- return 'Szia! Örülök, hogy itt vagy.';
-if(q.includes('ki vagy'))
- return 'Ájva vagyok, a személyes asszisztensed.';
-return 'Ezt kaptam: '+q+'. Erre még nem tudok válaszolni.';
-}
-
-function speak(t){
-speechSynthesis.cancel();
-var u=new SpeechSynthesisUtterance(t);
-u.lang='hu-HU';
-u.onend=()=>coreEl.classList.remove('on');
-coreEl.classList.add('on');
-speechSynthesis.speak(u);
+if(q.includes('szia')||q.includes('helló'))return 'Szia! Örülök, hogy itt vagy.';
+if(q.includes('ki vagy'))return 'A.I.V.A. vagyok, a személyes asszisztensed.';
+return 'Erre még nem tudok válaszolni.';
 }
 
 f.onsubmit=e=>{
 e.preventDefault();
-if(!box.value.trim())return;
-var a=answer(box.value);
-msg.textContent=a;
+var q=box.value.trim();
+if(!q)return;
+var a=answer(q);
+if(a!=='Töröltem a naplót.'){
+ var l=load('naplo');l.push({q:q,a:a});save('naplo',l.slice(-20));
+}
+msg.textContent=a==='Töröltem a naplót.'?a:'';
 box.value='';box.blur();
-speak(a);
+draw();
 };
 
 function tap(){box.focus()}
-</script>
+draw();
 </body>
 </html> 
