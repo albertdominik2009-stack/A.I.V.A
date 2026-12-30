@@ -86,19 +86,19 @@ if(q.includes('ki vagy'))
 return 'Ezt hallottam: '+q+'. Erre még nem tudok válaszolni.';
 }
 
+var rec;
 function tap(){
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!SR){show('Ez a böngésző nem támogatja. Nyisd meg Safariban.');return}
-speechSynthesis.cancel();
-show('Koppintás érzékelve');
-var r=new SR();
-r.lang='hu-HU';
-r.onresult=e=>say(answer(e.results[0][0].transcript));
-r.onerror=e=>show('Mikrofonhiba: '+e.error);
-r.onend=()=>coreEl.classList.remove('on');
+if(!SR){show('Ez a böngésző nem támogatja.');return}
+if(rec){rec.stop();return}
+rec=new SR();
+rec.lang='hu-HU';
+rec.onresult=e=>say(answer(e.results[0][0].transcript));
+rec.onerror=e=>show('Mikrofonhiba: '+e.error);
+rec.onend=()=>{rec=null;coreEl.classList.remove('on')};
 coreEl.classList.add('on');
 show('Hallgatlak…');
-r.start();
+rec.start();
 }
 </script>
 </body>
