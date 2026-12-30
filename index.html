@@ -56,34 +56,15 @@ svg{width:46px;height:46px}
 <p id="status"><small>A rendszerek készen állnak.</small></p>
 </footer>
 <script>
-var clockEl=document.getElementById('clock'),
-coreEl=document.getElementById('core'),
-msg=document.getElementById('status');
-
+var $=id=>document.getElementById(id),
+clockEl=$('clock'),coreEl=$('core'),msg=$('status');
 function time(){clockEl.textContent=new Date().toLocaleTimeString('hu-HU')}
 time();setInterval(time,1000);
 
-function show(t){msg.textContent=t}
-
-function speak(t){
-var s=speechSynthesis,info=document.querySelector('small');
-if(s.speaking)s.cancel();
-s.resume();
-var u=new SpeechSynthesisUtterance(t);
-u.lang='hu-HU';
-var v=s.getVoices().find(x=>x.lang.startsWith('hu'));
-if(v)u.voice=v;
-u.onstart=()=>info.textContent='Hang elindult: '+(v?v.name:'alap');
-u.onerror=e=>info.textContent='Hanghiba: '+e.error;
-info.textContent='Hang kérve';
-s.speak(u);
-}
-function say(t){
-show(t);
-setTimeout(()=>speak(t),600);
-}
-
-msg.onclick=()=>speak(msg.textContent);
+var f=document.createElement('form');
+f.innerHTML='<input placeholder="Írj vagy diktálj…" enterkeyhint="send" style="font-size:17px;padding:12px;width:260px;border-radius:12px;border:1px solid #38d9ff;background:#06202f;color:#fff;margin-top:12px">';
+document.querySelector('footer').appendChild(f);
+var box=f.firstChild;
 
 function answer(q){
 q=q.toLowerCase();
@@ -95,24 +76,29 @@ if(q.includes('dátum')||q.includes('milyen nap'))
 if(q.includes('szia')||q.includes('helló'))
  return 'Szia! Örülök, hogy itt vagy.';
 if(q.includes('ki vagy'))
- return 'A.I.V.A. vagyok, a személyes asszisztensed.';
-return 'Ezt hallottam: '+q+'. Erre még nem tudok válaszolni.';
+ return 'Ájva vagyok, a személyes asszisztensed.';
+return 'Ezt kaptam: '+q+'. Erre még nem tudok válaszolni.';
 }
 
-var rec;
-function tap(){
-var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!SR){show('Ez a böngésző nem támogatja.');return}
-if(rec){rec.stop();return}
-rec=new SR();
-rec.lang='hu-HU';
-rec.onresult=e=>say(answer(e.results[0][0].transcript));
-rec.onerror=e=>show('Mikrofonhiba: '+e.error);
-rec.onend=()=>{rec=null;coreEl.classList.remove('on')};
+function speak(t){
+speechSynthesis.cancel();
+var u=new SpeechSynthesisUtterance(t);
+u.lang='hu-HU';
+u.onend=()=>coreEl.classList.remove('on');
 coreEl.classList.add('on');
-show('Hallgatlak…');
-rec.start();
+speechSynthesis.speak(u);
 }
+
+f.onsubmit=e=>{
+e.preventDefault();
+if(!box.value.trim())return;
+var a=answer(box.value);
+msg.textContent=a;
+box.value='';box.blur();
+speak(a);
+};
+
+function tap(){box.focus()}
 </script>
 </body>
 </html> 
